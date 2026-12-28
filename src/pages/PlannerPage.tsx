@@ -79,19 +79,14 @@ export default function PlannerPage() {
 
   // Editable rows (categories without subcategories, and each parent's Other row), top to bottom
   // across the three blocks, leaving out the ones inside a collapsed category.
-  const editable = BLOCKS.flatMap((block) => planRows(categories, block, fold.collapsed).filter((n) => n.other || n.children.length === 0))
+  const editable = BLOCKS.filter((block) => !fold.collapsed.has(blockKey(block))).flatMap((block) => planRows(categories, block, fold.collapsed).filter((n) => n.other || n.children.length === 0))
   // An Other row edits the parent's own cells, which are never "once a year".
   const editRows = editable.map((n) => (n.other ? { ...n.category, yearly: undefined } : n.category))
   const parentIds = categories.filter((c) => !c.archived && categories.some((k) => k.parentId === c.id && !k.archived)).map((c) => c.id)
   // Once every category is collapsed, the button opens them all again; otherwise it collapses them all.
-  // Counts only the categories you can see: one inside a collapsed category doesn't need closing too.
-  const byId = new Map(categories.map((c) => [c.id, c]))
-  const hidden = (id: string): boolean => {
-    for (let p = byId.get(id)?.parentId, n = 0; p && n < 50; p = byId.get(p)?.parentId, n++) if (fold.collapsed.has(p)) return true
-    return false
-  }
-  const shownParents = parentIds.filter((id) => !hidden(id))
-  const allCollapsed = shownParents.length > 0 && shownParents.every((id) => fold.collapsed.has(id))
+  // Collapse all closes the blocks and every category in them; once all three blocks are closed it opens everything again.
+  const foldable = [...BLOCKS.map(blockKey), ...parentIds]
+  const allCollapsed = BLOCKS.every((b) => fold.collapsed.has(blockKey(b)))
   const rowIndex = new Map(editable.map((n, i) => [rowKey(n.category.id, n.other), i]))
   const size = { rows: editRows.length, cols: plan.months.length }
   const rect = anchor && focus ? rectOf(anchor, focus) : null
@@ -258,14 +253,13 @@ export default function PlannerPage() {
             <button
               type="button"
               className="tool"
-              disabled={parentIds.length === 0}
-              title={
+                            title={
                 allCollapsed
                   ? 'Expand all: show every subcategory again.'
-                  : 'Collapse all: hide the subcategories and keep only their totals. Use the arrow next to a category to open just that one.'
+                  : 'Collapse all: keep only the totals of Income, Expenses and Savings. Use the arrow next to a block or a category to open just that one.'
               }
               aria-label={allCollapsed ? 'Expand all' : 'Collapse all'}
-              onClick={() => fold.setAll(allCollapsed ? [] : parentIds)}
+              onClick={() => fold.setAll(allCollapsed ? [] : foldable)}
             >
               {allCollapsed ? <ExpandAllIcon /> : <CollapseAllIcon />}
             </button>
@@ -357,7 +351,12 @@ export default function PlannerPage() {
               <td />
             </tr>
           </thead>
-          {BLOCKS.map((block) => (
+          {BLOCKS.flatMap((block) => [
+            <tbody key={`${block}-gap`} className="block-gap" aria-hidden="true">
+              <tr>
+                <td colSpan={15} />
+              </tr>
+            </tbody>,
             <BlockRows
               key={block}
               block={block}
@@ -371,8 +370,8 @@ export default function PlannerPage() {
               handleAt={fill ? null : (rect ? { row: rect.bottom, col: rect.right } : anchor)}
               fillPreview={fill?.target ?? null}
               fold={fold}
-            />
-          ))}
+            />,
+          ])}
         </table>
       </div>
     </section>
@@ -405,7 +404,9 @@ function BlockRows({
   handleAt: Pos | null
   fillPreview: Rect | null
 }) {
-  const rows = planRows(categories, block, fold.collapsed)
+  // A collapsed block shows only its totals.
+  const open = !fold.collapsed.has(blockKey(block))
+  const rows = open ? planRows(categories, block, fold.collapsed) : []
   const totalOf = (t: MonthTotals) => (block === 'savings' ? t.savings + t.mainPot : t[block])
   const totals = plan.totals.map(totalOf)
   const yearIncome = sum(plan.totals.map((t) => t.income))
@@ -417,7 +418,10 @@ function BlockRows({
   return (
     <tbody className={`block-${block}`}>
       <tr className="block-head">
-        <th scope="col">{BLOCK_LABELS[block]}</th>
+        <th scope="col">
+          <Twisty name={BLOCK_LABELS[block]} show open={open} onToggle={() => fold.toggle(blockKey(block))} />
+          {BLOCK_LABELS[block]}
+        </th>
         {plan.months.map((m, i) => (
           <th key={m} scope="col" className={plan.totals[i]!.active ? undefined : 'inactive'}>
             {monthName(m)}
@@ -428,7 +432,7 @@ function BlockRows({
           Avg/month <Info>The year total divided by the months budgeted (12, or fewer in the year budgeting starts). A cost paid once a year shows here as its monthly share.</Info>
         </th>
       </tr>
-      {rows.length === 0 && (
+      {open && rows.length === 0 && (
         <tr>
           <td className="row-label muted" colSpan={15}>
             No {BLOCK_LABELS[block].toLowerCase()} categories yet. Add them in Settings → Categories.
@@ -501,7 +505,7 @@ function BlockRows({
       {block === 'savings' && (
         <tr className="main-pot">
           <th scope="row" className="row-label">
-            Main Pot{' '}
+            To Main Pot{' '}
             <Info>
               Calculated automatically: whatever is left of your income after expenses and savings, once every
               category of the month is filled in (0 counts, blank doesn't; until then it shows …). When a month
@@ -784,5 +788,8 @@ function CellInput({
 function planRows(categories: Category[], block: Block, collapsed: ReadonlySet<string>) {
   return withOtherRows(visibleRows(flattenTree(buildTree(categories, block)), collapsed), collapsed)
 }
+
+/** Blocks fold like categories, under their own key. */
+const blockKey = (block: Block) => `block:${block}`
 
 const rowKey = (id: string, other?: boolean) => (other ? `${id}:other` : id)

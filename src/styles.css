@@ -57,7 +57,7 @@ body {
 }
 
 .topbar {
-  background: var(--navy-fill);
+  background: light-dark(#1b2550, #151b38);
   color: #fff;
   display: flex;
   flex-wrap: wrap;
@@ -77,7 +77,7 @@ body {
   background: none;
   border: none;
   border-radius: 6px;
-  color: light-dark(#c9cfe8, #282f4e);
+  color: #c9cfe8;
   cursor: pointer;
 }
 
@@ -244,7 +244,7 @@ body {
 }
 
 .topbar nav a {
-  color: light-dark(#c9cfe8, #282f4e);
+  color: #c9cfe8;
   text-decoration: none;
   padding: 0.35rem 0.7rem;
   border-radius: 6px;
@@ -7661,7 +7661,7 @@ button {
     justify-content: space-between;
     padding: 0.7rem 0.9rem;
     border-radius: 8px;
-    color: light-dark(#c9cfe8, #282f4e);
+    color: #c9cfe8;
     text-decoration: none;
     font-size: 1.05rem;
   }
@@ -8285,4 +8285,61 @@ textarea {
 .field-control .amount-input {
   width: 8rem;
   text-align: right;
+}
+
+/* Block headers in soft, pastel tints of the block colour, so the numbers stay in front. */
+.block-bar,
+.planner .block-head th,
+.block-row th,
+.block-head th {
+  background: color-mix(in srgb, var(--block-bar-color, var(--navy)) 24%, var(--surface)) !important;
+  color: light-dark(color-mix(in srgb, var(--block-bar-color, var(--navy)) 62%, #000), color-mix(in srgb, var(--block-bar-color, var(--navy)) 75%, #fff)) !important;
+}
+
+/* Planner: To be allocated, Income, Expenses and Savings each in their own box, like the other tabs. */
+.grid-scroll:has(> .planner:not(.lab)) {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+:where(.planner:not(.lab)) :where(th, td) {
+  background-color: var(--surface);
+}
+.planner:not(.lab) :is(thead, tbody:not(.block-gap)) > tr > :first-child {
+  border-left: 1px solid var(--border);
+}
+.planner:not(.lab) :is(thead, tbody:not(.block-gap)) > tr > :last-child {
+  border-right: 1px solid var(--border);
+}
+.planner:not(.lab) :is(thead, tbody:not(.block-gap)) > tr:last-child > * {
+  border-bottom: 1px solid var(--border);
+}
+.planner:not(.lab) thead > tr:first-child > * {
+  border-top: 1px solid var(--border);
+}
+.planner:not(.lab) :is(thead > tr:first-child, tbody > tr.block-head) > :first-child {
+  border-top-left-radius: 10px;
+}
+.planner:not(.lab) :is(thead > tr:first-child, tbody > tr.block-head) > :last-child {
+  border-top-right-radius: 10px;
+}
+.planner:not(.lab) :is(thead, tbody:not(.block-gap)) > tr:last-child > :first-child {
+  border-bottom-left-radius: 10px;
+}
+.planner:not(.lab) :is(thead, tbody:not(.block-gap)) > tr:last-child > :last-child {
+  border-bottom-right-radius: 10px;
+}
+.planner tbody + tbody .block-head th {
+  border-top: none;
+}
+.planner .block-gap td,
+.planner .block-gap tr:hover > td {
+  height: 1rem;
+  padding: 0;
+  border: none;
+  background: var(--bg) !important;
+}
+.planner .block-head .twisty {
+  color: inherit;
+  margin-right: 0.15rem;
 }

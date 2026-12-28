@@ -173,7 +173,7 @@ function BlockSection({
           <li className="locked">
             <div className="row">
               <span className="name" style={{ paddingLeft: '1.6rem' }}>
-                Main Pot{' '}
+                To Main Pot{' '}
                 <Info>
                   Calculated automatically: whatever is left of your income after expenses and savings. It can't be
                   renamed, moved or removed.
