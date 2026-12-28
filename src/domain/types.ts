@@ -93,6 +93,8 @@ export interface Settings {
   savingsRateMode: SavingsRateMode
   /** Default for expense categories that don't set their own carry-over. */
   carryOverDefault: CarryOverMode
+  /** Settings → Categories: a category with amounts in the planner may be deleted, amounts and all. */
+  deleteWithAmounts?: boolean
   /** Lab: the day weeks start on, 0 Sunday, 1 Monday … 6 Saturday. */
   labWeekStart: number
   /** Lab: a week starting below this is shown in red, above labHigh in green (cents). */

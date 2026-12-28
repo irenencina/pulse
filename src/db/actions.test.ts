@@ -158,7 +158,35 @@ describe('budget cells', () => {
   it('refuses to delete a category that has budget amounts', async () => {
     const id = await addCategory('expenses', 'Gym', null, db)
     await setBudgetCell(id, '2026-01', { kind: 'fixed', cents: 8500 }, db)
-    await expect(deleteCategory(id, db)).rejects.toThrow(/Archive it instead/)
+    await expect(deleteCategory(id, db)).rejects.toThrow(/Delete with amounts/)
+    await deleteCategory(id, db, { withAmounts: true })
+    expect(await db.categories.get(id)).toBeUndefined()
+    expect(await db.budgetCells.where('categoryId').equals(id).count()).toBe(0)
+  })
+
+  it('deletes a category planned only at 0, like a yearly one without its amount', async () => {
+    const zero = await addCategory('expenses', 'Zero', null, db)
+    await setBudgetCell(zero, '2026-03', { kind: 'fixed', cents: 0 }, db)
+    await deleteCategory(zero, db)
+    const yearly = await addCategory('expenses', 'Club', null, db)
+    await setCategoryYearly(yearly, { month: 5, cents: 0 }, 2026, db)
+    await deleteCategory(yearly, db)
+    expect(await db.categories.count()).toBeGreaterThan(0)
+    expect(await db.categories.get(yearly)).toBeUndefined()
+  })
+
+  it('keeps a yearly amount typed in its month for every year, and earlier years as they were', async () => {
+    await updateSettings({ startingYear: 2025 }, db)
+    const id = await addCategory('expenses', 'Club', null, db)
+    await setCategoryYearly(id, { month: 5, cents: 10000 }, 2025, db)
+    await setBudgetCell(id, '2026-05', { kind: 'fixed', cents: 12000 }, db)
+    expect((await db.categories.get(id))!.yearly).toEqual({ month: 5, cents: 12000 })
+    expect(await db.budgetCells.get(`${id}|2026-05`)).toBeUndefined()
+    expect(await db.budgetCells.get(`${id}|2025-05`)).toMatchObject({ cents: 10000 })
+    // Another month is only that month.
+    await setBudgetCell(id, '2026-06', { kind: 'fixed', cents: 500 }, db)
+    expect((await db.categories.get(id))!.yearly!.cents).toBe(12000)
+    await expect(deleteCategory(id, db)).rejects.toThrow(/Delete with amounts/)
   })
 })
 
