@@ -83,7 +83,15 @@ export default function PlannerPage() {
   // An Other row edits the parent's own cells, which are never "once a year".
   const editRows = editable.map((n) => (n.other ? { ...n.category, yearly: undefined } : n.category))
   const parentIds = categories.filter((c) => !c.archived && categories.some((k) => k.parentId === c.id && !k.archived)).map((c) => c.id)
-  const anyCollapsed = parentIds.some((id) => fold.collapsed.has(id))
+  // Once every category is collapsed, the button opens them all again; otherwise it collapses them all.
+  // Counts only the categories you can see: one inside a collapsed category doesn't need closing too.
+  const byId = new Map(categories.map((c) => [c.id, c]))
+  const hidden = (id: string): boolean => {
+    for (let p = byId.get(id)?.parentId, n = 0; p && n < 50; p = byId.get(p)?.parentId, n++) if (fold.collapsed.has(p)) return true
+    return false
+  }
+  const shownParents = parentIds.filter((id) => !hidden(id))
+  const allCollapsed = shownParents.length > 0 && shownParents.every((id) => fold.collapsed.has(id))
   const rowIndex = new Map(editable.map((n, i) => [rowKey(n.category.id, n.other), i]))
   const size = { rows: editRows.length, cols: plan.months.length }
   const rect = anchor && focus ? rectOf(anchor, focus) : null
@@ -252,14 +260,14 @@ export default function PlannerPage() {
               className="tool"
               disabled={parentIds.length === 0}
               title={
-                anyCollapsed
+                allCollapsed
                   ? 'Expand all: show every subcategory again.'
                   : 'Collapse all: hide the subcategories and keep only their totals. Use the arrow next to a category to open just that one.'
               }
-              aria-label={anyCollapsed ? 'Expand all' : 'Collapse all'}
-              onClick={() => fold.setAll(anyCollapsed ? [] : parentIds)}
+              aria-label={allCollapsed ? 'Expand all' : 'Collapse all'}
+              onClick={() => fold.setAll(allCollapsed ? [] : parentIds)}
             >
-              {anyCollapsed ? <ExpandAllIcon /> : <CollapseAllIcon />}
+              {allCollapsed ? <ExpandAllIcon /> : <CollapseAllIcon />}
             </button>
           </div>
           <div className="scope-pickers">

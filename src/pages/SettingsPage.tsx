@@ -178,6 +178,13 @@ export function SettingsFields({ tab }: { tab: FieldGroup }) {
     <>
       {tab === 'general' && (
         <>
+          <Field label="Look" help="Light, or Night for a dark Pulse that is easier on the eyes in the evening. Same as computer follows your computer's dark mode.">
+            <select aria-label="Look" value={settings.look ?? 'light'} onChange={(e) => set({ look: e.target.value as Settings['look'] })}>
+              <option value="light">Light</option>
+              <option value="dark">Night</option>
+              <option value="system">Same as computer</option>
+            </select>
+          </Field>
           <Field
             label="Budget starts in"
             help="The month and year you start budgeting. Months before it are greyed out in the planner and count as zero, and the Main Pot and savings totals start counting from here."

@@ -1,21 +1,33 @@
 :root {
-  --navy: #1b2550;
-  --bg: #f5f6fa;
-  --surface: #ffffff;
-  --text: #1c1f2b;
-  --muted: #6b7083;
-  --border: #dfe2ec;
-  --income: #2aa775;
-  --income-soft: #e3f5ec;
-  --expenses: #e5197d;
-  --expenses-soft: #fde4f0;
-  --savings: #2f6fd6;
-  --savings-soft: #e2ecfb;
-  --danger: #c0352b;
+  /* Light and night: every colour is light-dark(day, night), picked by Settings → General → Look. */
+  --navy: light-dark(#1b2550, #a9b6f5);
+  --navy-fill: light-dark(#1b2550, #34408a);
+  --bg: light-dark(#f6f7fb, #0e1222);
+  --surface: light-dark(#ffffff, #161b30);
+  --soft: light-dark(#eef1fa, #222945);
+  --text: light-dark(#1c1f2b, #e6e9f5);
+  --muted: light-dark(#6b7083, #9aa1bd);
+  --border: light-dark(#e3e6ee, #2a3150);
+  --income: light-dark(#2aa775, #3cc489);
+  --income-soft: light-dark(#e3f5ec, #133326);
+  --expenses: light-dark(#e5197d, #f0509a);
+  --expenses-soft: light-dark(#fde4f0, #3a1528);
+  --savings: light-dark(#2f6fd6, #5a8ff0);
+  --savings-soft: light-dark(#e2ecfb, #142846);
+  --danger: light-dark(#c0352b, #f07068);
+  --card-shadow: 0 1px 2px light-dark(rgba(20, 25, 50, 0.06), rgba(0, 0, 0, 0.3)), 0 4px 14px light-dark(rgba(20, 25, 50, 0.05), rgba(0, 0, 0, 0.25));
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
   color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-theme="system"] {
+  color-scheme: light dark;
 }
 
 * {
@@ -30,7 +42,7 @@ html {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #c9cdd8 transparent;
+  scrollbar-color: light-dark(#c9cdd8, #4b5376) transparent;
 }
 
 body {
@@ -46,7 +58,7 @@ body {
 }
 
 .topbar {
-  background: var(--navy);
+  background: var(--navy-fill);
   color: #fff;
   display: flex;
   flex-wrap: wrap;
@@ -66,7 +78,7 @@ body {
   background: none;
   border: none;
   border-radius: 6px;
-  color: #c9cfe8;
+  color: light-dark(#c9cfe8, #282f4e);
   cursor: pointer;
 }
 
@@ -121,7 +133,7 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 0.6rem 0.9rem;
-  background: var(--navy);
+  background: var(--navy-fill);
   color: #fff;
 }
 
@@ -155,7 +167,7 @@ body {
   flex-direction: column;
   gap: 0.15rem;
   padding: 0.6rem 0.4rem;
-  background: #f3f5f9;
+  background: light-dark(#f3f5f9, #1c2536);
   border-right: 1px solid var(--border);
   overflow-y: auto;
 }
@@ -172,7 +184,7 @@ body {
 }
 
 .settings-tab:hover {
-  background: #e7eaf2;
+  background: light-dark(#e7eaf2, #30354b);
 }
 
 .settings-tab:hover:not([aria-selected='true']) {
@@ -233,7 +245,7 @@ body {
 }
 
 .topbar nav a {
-  color: #c9cfe8;
+  color: light-dark(#c9cfe8, #282f4e);
   text-decoration: none;
   padding: 0.35rem 0.7rem;
   border-radius: 6px;
@@ -422,7 +434,7 @@ button.danger {
   align-items: center;
   gap: 0.4rem;
   padding: 0.3rem 1rem 0.3rem 0;
-  border-bottom: 1px solid #f0f1f6;
+  border-bottom: 1px solid light-dark(#f0f1f6, #2a2e41);
 }
 
 .block-expenses .row {
@@ -496,7 +508,7 @@ button.danger {
 }
 
 .icon-button[aria-pressed='true'] {
-  background: var(--navy);
+  background: var(--navy-fill);
   border-color: var(--navy);
   color: #fff;
 }
@@ -537,13 +549,13 @@ button.danger {
 
 .locked .row {
   min-height: 2.75rem;
-  background: #eceef3;
+  background: light-dark(#eceef3, #2d3246);
   color: var(--muted);
   font-style: italic;
 }
 
 .locked .row:hover {
-  background: #eceef3 !important;
+  background: light-dark(#eceef3, #2d3246) !important;
 }
 
 .locked-note {
@@ -665,7 +677,7 @@ button.danger {
 
 .badge {
   font-size: 0.7rem;
-  background: #eceef5;
+  background: light-dark(#eceef5, #1f253a);
   color: var(--muted);
   border-radius: 999px;
   padding: 0.1rem 0.5rem;
@@ -748,7 +760,7 @@ legend {
   grid-template-columns: 14rem minmax(0, 1fr);
   gap: 0.25rem 1rem;
   padding: 0.6rem 0;
-  border-bottom: 1px solid #f0f1f6;
+  border-bottom: 1px solid light-dark(#f0f1f6, #2a2e41);
 }
 
 .field:last-child {
@@ -830,7 +842,7 @@ button.danger.armed {
 .planner th,
 .planner td {
   padding: 0.25rem 0.45rem;
-  border-bottom: 1px solid #eef0f5;
+  border-bottom: 1px solid light-dark(#eef0f5, #2b3043);
   white-space: nowrap;
 }
 
@@ -935,7 +947,7 @@ button.danger.armed {
 
 .planner .input-cell input.invalid {
   border-color: var(--danger);
-  background: #fdecea;
+  background: light-dark(#fdecea, #38201d);
 }
 
 .planner .parent > *,
@@ -955,7 +967,7 @@ button.danger.armed {
 
 .planner .main-pot > *,
 .planner tr.main-pot:hover > * {
-  background: #eceef3;
+  background: light-dark(#eceef3, #2d3246);
   color: var(--muted);
 }
 
@@ -974,11 +986,11 @@ button.danger.armed {
 .planner .allocate-row > * {
   font-weight: 600;
   text-align: right;
-  background: #f0f2f8;
+  background: light-dark(#f0f2f8, #1d2438);
 }
 
 .planner .allocate-row .row-label {
-  background: #f0f2f8;
+  background: light-dark(#f0f2f8, #1d2438);
   font-style: italic;
 }
 
@@ -987,7 +999,7 @@ button.danger.armed {
 }
 
 .planner .allocate-row .warn {
-  color: #b7791f;
+  color: light-dark(#b7791f, #eac186);
 }
 
 .planner .allocate-row .bad {
@@ -1025,7 +1037,7 @@ button.danger.armed {
   position: fixed;
   z-index: 70;
   width: min(18rem, calc(100vw - 2rem));
-  background: var(--navy);
+  background: var(--navy-fill);
   color: #fff;
   font-size: 0.82rem;
   font-weight: 400;
@@ -1049,7 +1061,7 @@ h1 .info-btn {
 /* Planner selection */
 .planner .input-cell.selected,
 .planner tr:hover > .input-cell.selected {
-  background: #dfe6fb;
+  background: light-dark(#dfe6fb, #20273d);
 }
 
 .planner .input-cell.selected input {
@@ -1093,8 +1105,8 @@ h1 .info-btn {
   z-index: 2;
   width: 7px;
   height: 7px;
-  background: var(--navy);
-  border: 1px solid #fff;
+  background: var(--navy-fill);
+  border: 1px solid var(--surface);
   cursor: crosshair;
 }
 
@@ -1186,7 +1198,7 @@ h1 .info-btn {
 }
 
 .toolbox .tool[aria-pressed='true'] {
-  background: var(--navy);
+  background: var(--navy-fill);
   border-color: var(--navy);
   color: #fff;
 }
@@ -1274,7 +1286,7 @@ h1 .info-btn {
 
 .planner td.inactive,
 .planner tr:hover > td.inactive {
-  background: #f1f2f6;
+  background: light-dark(#f1f2f6, #0f1326);
 }
 
 .planner .input-cell.inactive input {
@@ -1283,12 +1295,12 @@ h1 .info-btn {
 }
 
 .planner .input-cell.inactive input::placeholder {
-  color: #c4c7d2;
+  color: light-dark(#c4c7d2, #51597e);
 }
 
 /* Tracking */
 button.primary {
-  background: var(--navy);
+  background: var(--navy-fill);
   border-color: var(--navy);
   color: #fff;
 }
@@ -1596,7 +1608,7 @@ button.primary {
 
 .ledger td {
   padding: 0.3rem 0.6rem;
-  border-bottom: 1px solid #eef0f5;
+  border-bottom: 1px solid light-dark(#eef0f5, #2b3043);
   white-space: nowrap;
 }
 
@@ -1657,7 +1669,7 @@ button.primary {
 }
 
 .ledger tr.uncategorised > td {
-  background: #fff6e5;
+  background: light-dark(#fff6e5, #39301e);
 }
 
 .ledger tr.excluded > td {
@@ -1686,7 +1698,7 @@ button.primary {
 }
 
 .needs-category {
-  color: #a3620b;
+  color: light-dark(#a3620b, #eabf86);
   margin: 0 0 0.5rem;
 }
 
@@ -1803,7 +1815,7 @@ button.primary {
   font-size: 0.7rem;
   font-weight: 600;
   color: var(--navy);
-  background: #e9ebf3;
+  background: light-dark(#e9ebf3, #2e3349);
   border-radius: 3px;
   padding: 0.05rem 0.3rem;
 }
@@ -1813,7 +1825,7 @@ button.primary {
 }
 
 .ledger tr.selected-row > td {
-  background: #dfe6fb;
+  background: light-dark(#dfe6fb, #20273d);
 }
 
 .ledger.selectable input {
@@ -1841,7 +1853,7 @@ button.link:hover {
 }
 
 .warning {
-  color: #9a5b00;
+  color: light-dark(#9a5b00, #eac186);
   flex-basis: 100%;
   margin: 0;
 }
@@ -1957,7 +1969,7 @@ button.link:hover {
 .progress-table td {
   padding: 0.3rem 0.45rem;
   text-align: left;
-  border-bottom: 1px solid #eef0f5;
+  border-bottom: 1px solid light-dark(#eef0f5, #2b3043);
 }
 
 .progress-table td:first-child {
@@ -2090,8 +2102,8 @@ button.link:hover {
   padding: 0.05rem 0.45rem;
   border: 1px solid var(--border);
   border-radius: 1rem;
-  background: #eef0f4;
-  color: #4a4f60;
+  background: light-dark(#eef0f4, #2b3044);
+  color: light-dark(#4a4f60, #d0d4e1);
   font-size: 0.8rem;
   white-space: nowrap;
 }
@@ -2152,7 +2164,7 @@ button.link:hover {
 
 .tag-options button.active,
 .tag-options button:hover {
-  background: #eef0f4;
+  background: light-dark(#eef0f4, #2b3044);
 }
 
 .day-chip .tag-remove {
@@ -2303,8 +2315,8 @@ button.link:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
-  background: #eef2fb;
-  border: 1px solid #c8d3ea;
+  background: light-dark(#eef2fb, #1d2537);
+  border: 1px solid light-dark(#c8d3ea, #28344d);
   border-radius: 10px;
   padding: 0.4rem 0.75rem;
   margin-bottom: 0.5rem;
@@ -2356,8 +2368,8 @@ button.link:hover {
 
 .confirm-box {
   flex-basis: 100%;
-  border: 1px solid #f0c4c4;
-  background: #fdf3f3;
+  border: 1px solid light-dark(#f0c4c4, #4c2727);
+  background: light-dark(#fdf3f3, #252939);
   border-radius: 8px;
   padding: 0.5rem 0.75rem;
 }
@@ -2377,8 +2389,8 @@ button.link:hover {
   margin-left: 0.4rem;
   padding: 0 0.4rem;
   border-radius: 999px;
-  background: #fff4d6;
-  color: #7a5a00;
+  background: light-dark(#fff4d6, #3f3721);
+  color: light-dark(#7a5a00, #eacf86);
   font-size: 0.7rem;
   font-weight: 600;
   cursor: help;
@@ -2399,11 +2411,11 @@ button.link:hover {
 }
 
 .tag-totals tr.tag-row:hover {
-  background: #f3f5f9;
+  background: light-dark(#f3f5f9, #1c2536);
 }
 
 .tag-totals tr.picked {
-  background: #eef2fb;
+  background: light-dark(#eef2fb, #1d2537);
   box-shadow: inset 3px 0 0 var(--navy);
 }
 
@@ -2560,7 +2572,7 @@ button.link:hover {
 }
 
 .dash-kpis .kpi .bar > span {
-  background: var(--navy);
+  background: var(--navy-fill);
 }
 
 .dash-kpis .kpi.negative strong {
@@ -2735,11 +2747,11 @@ button.link:hover {
 }
 
 .month-col:hover {
-  background: #f3f5fa;
+  background: light-dark(#f3f5fa, #1c2336);
 }
 
 .month-col.picked {
-  background: #eef2fb;
+  background: light-dark(#eef2fb, #1d2537);
 }
 
 .month-bars {
@@ -2757,7 +2769,7 @@ button.link:hover {
 }
 
 .month-chart .bar-planned {
-  background: color-mix(in srgb, var(--block-color) 28%, #fff);
+  background: color-mix(in srgb, var(--block-color) 28%, var(--surface));
 }
 
 .month-chart .bar-tracked {
@@ -2773,8 +2785,8 @@ button.link:hover {
   border-radius: 3px 3px 0 0;
   background: repeating-linear-gradient(
     -45deg,
-    color-mix(in srgb, var(--block-color) 45%, #fff) 0 3px,
-    color-mix(in srgb, var(--block-color) 20%, #fff) 3px 6px
+    color-mix(in srgb, var(--block-color) 45%, var(--surface)) 0 3px,
+    color-mix(in srgb, var(--block-color) 20%, var(--surface)) 3px 6px
   );
 }
 
@@ -2785,13 +2797,13 @@ button.link:hover {
   padding: 0.2rem 0.6rem;
   border-radius: 8px;
   line-height: 1.35;
-  background: #d6e3fa;
-  color: #23427f;
+  background: light-dark(#d6e3fa, #222d41);
+  color: light-dark(#23427f, #8faae0);
 }
 
 /* With the playground's pretend amounts on, the whole page behind the dashboard turns a pale blue. */
 .app:has(.dashboard.pretend-on) main {
-  background: #dbe6fa;
+  background: light-dark(#dbe6fa, #212c3f);
 }
 
 main {
@@ -2828,7 +2840,7 @@ main {
 
 .mode-icon {
   display: inline-flex;
-  color: #b5b9c7;
+  color: light-dark(#b5b9c7, #5d6792);
   transition: color 0.2s;
 }
 
@@ -2847,7 +2859,7 @@ main {
   padding: 0;
   border: none;
   border-radius: 999px;
-  background: #cfd3df;
+  background: light-dark(#cfd3df, #454c6c);
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -2863,7 +2875,7 @@ main {
   width: 1.05rem;
   height: 1.05rem;
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   transition: transform 0.2s;
 }
@@ -2884,7 +2896,7 @@ main {
   width: 0.9rem;
   height: 0.9rem;
   border-radius: 3px;
-  background: repeating-linear-gradient(-45deg, #c9cddb 0 3px, #eceef4 3px 6px);
+  background: repeating-linear-gradient(-45deg, light-dark(#c9cddb, #4a5273) 0 3px, light-dark(#eceef4, #2c3146) 3px 6px);
 }
 
 .kpi-progress {
@@ -2909,7 +2921,7 @@ main {
   background: repeating-linear-gradient(
     -45deg,
     var(--block-color) 0 3px,
-    color-mix(in srgb, var(--block-color) 25%, #fff) 3px 6px
+    color-mix(in srgb, var(--block-color) 25%, var(--surface)) 3px 6px
   );
 }
 
@@ -3056,14 +3068,14 @@ main {
 /* Categories: the edit button sits on the block colour in a pale shade of it */
 .block-bar .icon-button {
   border-color: transparent;
-  background: color-mix(in srgb, var(--block-bar-color, #fff) 22%, #fff);
+  background: color-mix(in srgb, var(--block-bar-color, var(--surface)) 22%, var(--surface));
   color: var(--block-bar-color, var(--text));
 }
 .block-bar .icon-button:hover {
-  background: #fff;
+  background: var(--surface);
 }
 .block-bar .icon-button[aria-pressed='true'] {
-  background: #fff;
+  background: var(--surface);
   border-color: transparent;
   color: var(--block-bar-color, var(--navy));
 }
@@ -3336,7 +3348,7 @@ dialog .settings-panel {
 }
 
 .toolbox .tool[aria-expanded='true'] {
-  background: var(--navy);
+  background: var(--navy-fill);
   border-color: var(--navy);
   color: #fff;
 }
@@ -3351,15 +3363,15 @@ dialog .settings-panel {
 }
 
 .toolbox .tool.due-tool.has-due {
-  background: #fff6cc;
+  background: light-dark(#fff6cc, #433e23);
   border-color: #f1dc8a;
-  color: #7a5a00;
+  color: light-dark(#7a5a00, #eacf86);
 }
 
 .toolbox .tool.due-tool[aria-expanded='true'] {
-  background: #f8e7a1;
+  background: light-dark(#f8e7a1, #574f2d);
   border-color: #e3c75c;
-  color: #5c4300;
+  color: light-dark(#5c4300, #eace86);
 }
 
 .due-mark {
@@ -3448,7 +3460,7 @@ dialog .settings-panel {
 }
 
 .lab .week-note::placeholder {
-  color: #b5b9c7;
+  color: light-dark(#b5b9c7, #5d6792);
 }
 
 .lab .note-cell:has(.note-handle) .week-note {
@@ -3470,8 +3482,8 @@ dialog .settings-panel {
   width: 7px;
   height: 7px;
   margin-top: -4px;
-  background: var(--navy);
-  border: 1px solid #fff;
+  background: var(--navy-fill);
+  border: 1px solid var(--surface);
   cursor: ew-resize;
   opacity: 0;
 }
@@ -3642,7 +3654,7 @@ dialog .settings-panel {
 
 .lab .tone-low,
 .lab .balance-row > .tone-low {
-  background: #fdecea;
+  background: light-dark(#fdecea, #38201d);
   color: var(--danger);
 }
 
@@ -3748,7 +3760,7 @@ a.button:hover {
   margin-left: 0.5rem;
   padding: 0.05rem 0.45rem;
   border-radius: 1rem;
-  background: #eef0f4;
+  background: light-dark(#eef0f4, #2b3044);
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
@@ -3781,7 +3793,7 @@ a.button:hover {
   position: absolute;
   inset: 0;
   border-radius: 1rem;
-  background: #cdd1dc;
+  background: light-dark(#cdd1dc, #474f6f);
   transition: background 0.2s ease;
   pointer-events: none;
 }
@@ -3794,13 +3806,13 @@ a.button:hover {
   width: 1.05rem;
   height: 1.05rem;
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 1px 2px rgba(20, 28, 60, 0.3);
   transition: transform 0.2s ease;
 }
 
 .switch input:checked + span {
-  background: var(--navy);
+  background: var(--navy-fill);
 }
 
 .switch input:checked + span::after {
@@ -3916,7 +3928,7 @@ a.button:hover {
 .wish-image {
   position: relative;
   aspect-ratio: 4 / 3;
-  background: #f0f2f7;
+  background: light-dark(#f0f2f7, #1e2538);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3929,7 +3941,7 @@ a.button:hover {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #fff;
+  background: var(--surface);
 }
 
 .wish-image:focus-visible,
@@ -3955,7 +3967,7 @@ a.button:hover {
   border: none;
   border-radius: 50%;
   background: none;
-  color: #b7bccb;
+  color: light-dark(#b7bccb, #5a648d);
   cursor: pointer;
   transition: color 0.2s ease, background 0.2s ease, transform 0.15s ease;
 }
@@ -3969,7 +3981,7 @@ a.button:hover {
 
 .star:hover:not(:disabled) {
   color: var(--navy);
-  background: #eef0f6;
+  background: light-dark(#eef0f6, #1e2539);
   transform: scale(1.08);
 }
 
@@ -4063,7 +4075,7 @@ a.button:hover {
 .wish-chip {
   padding: 0.05rem 0.45rem;
   border-radius: 1rem;
-  background: var(--navy);
+  background: var(--navy-fill);
   color: #fff;
   font-size: 0.75rem;
 }
@@ -4206,7 +4218,7 @@ a.button:hover {
 }
 
 .chip-toggle[aria-pressed='true'] {
-  background: var(--navy);
+  background: var(--navy-fill);
   border-color: var(--navy);
   color: #fff;
 }
@@ -4290,7 +4302,7 @@ a.button:hover {
 .pocket-links.full .pocket-link {
   width: 100%;
   border: none;
-  border-bottom: 1px solid #f0f1f6;
+  border-bottom: 1px solid light-dark(#f0f1f6, #2a2e41);
   border-radius: 0;
   background: none;
   font-size: 0.9rem;
@@ -4328,7 +4340,7 @@ a.button:hover {
   padding: 0.05rem 0.5rem;
   border-radius: 1rem;
   background: var(--expenses-soft);
-  color: #9b1257;
+  color: light-dark(#9b1257, #ea86b8);
   font-size: 0.8rem;
 }
 
@@ -4364,7 +4376,7 @@ a.button:hover {
   padding: 3px;
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: #f0f2f7;
+  background: light-dark(#f0f2f7, #1e2538);
 }
 
 .slide-thumb {
@@ -4375,7 +4387,7 @@ a.button:hover {
   width: calc((100% - 6px) / var(--count));
   transform: translateX(calc(100% * var(--index)));
   border-radius: 4px;
-  background: var(--navy);
+  background: var(--navy-fill);
   box-shadow: 0 1px 3px rgba(20, 28, 60, 0.25);
   transition: transform 0.25s ease;
 }
@@ -4437,7 +4449,7 @@ a.button:hover {
 }
 
 .rule-badge.fixed {
-  background: #1f2a5c;
+  background: light-dark(#1f2a5c, #94a1db);
   color: #fff;
 }
 
@@ -4447,20 +4459,20 @@ a.button:hover {
 }
 
 .rule-badge.learned {
-  background: #eef0f6;
-  color: #444b63;
+  background: light-dark(#eef0f6, #1e2539);
+  color: light-dark(#444b63, #d0d4e1);
 }
 
 /* Waiting for more uses: dashed and grey, unlike the solid red of a block you chose. */
 .rule-badge.waiting {
-  border: 1px dashed #a5abbd;
+  border: 1px dashed light-dark(#a5abbd, #6e77a2);
   color: var(--muted);
 }
 
 .rule-badge.blocked {
-  background: #fde8ea;
-  color: #b3261e;
-  border-color: #f3b8bd;
+  background: light-dark(#fde8ea, #391d20);
+  color: light-dark(#b3261e, #ea8b86);
+  border-color: light-dark(#f3b8bd, #50292c);
 }
 
 .category-select.waiting {
@@ -4469,12 +4481,12 @@ a.button:hover {
 }
 
 .rule-table tr.unused td {
-  background: #f6f7fa;
+  background: light-dark(#f6f7fa, #252939);
   color: var(--muted);
 }
 
 .rule-table tr.unused .category-select {
-  background-color: #f6f7fa;
+  background-color: light-dark(#f6f7fa, #252939);
   color: var(--muted);
 }
 
@@ -4489,7 +4501,7 @@ a.button:hover {
 }
 
 .rule-matches.none {
-  color: #b3261e;
+  color: light-dark(#b3261e, #ea8b86);
 }
 
 .shop-categories > .plugin-section-title {
@@ -4532,7 +4544,7 @@ a.button:hover {
 }
 
 .stepper-box button:hover:not(:disabled) {
-  background: #eef0f6;
+  background: light-dark(#eef0f6, #1e2539);
   color: var(--navy);
 }
 
@@ -4624,17 +4636,17 @@ textarea:focus-visible {
   option:hover,
   option:focus-visible {
     outline: none;
-    background: #f3f4f8;
+    background: light-dark(#f3f4f8, #272b3d);
   }
 
   option:checked {
-    background: #e8ebf3;
+    background: light-dark(#e8ebf3, #20283d);
     color: var(--navy);
     font-weight: 600;
   }
 
   option:checked:hover {
-    background: #e0e4ef;
+    background: light-dark(#e0e4ef, #222a42);
   }
 
   option:disabled {
@@ -4750,7 +4762,7 @@ textarea:focus-visible {
 }
 
 .filter-options label:hover {
-  background: #eef0f6;
+  background: light-dark(#eef0f6, #1e2539);
 }
 
 .filter-options label.on {
@@ -4785,7 +4797,7 @@ textarea:focus-visible {
 .filter-foot {
   display: flex;
   justify-content: flex-end;
-  border-top: 1px solid #f0f1f6;
+  border-top: 1px solid light-dark(#f0f1f6, #2a2e41);
   padding: 0.3rem 0.2rem 0.1rem;
 }
 
@@ -4828,7 +4840,7 @@ textarea:focus-visible {
 }
 
 .price-fill {
-  background: var(--navy);
+  background: var(--navy-fill);
 }
 
 .price-slider input[type='range'] {
@@ -4914,7 +4926,7 @@ textarea:focus-visible {
 }
 
 .menu a.menu-link:hover {
-  background: #eef0f6;
+  background: light-dark(#eef0f6, #1e2539);
 }
 
 /* Cards: the same rows in the same places, so a row of cards lines up */
@@ -4963,7 +4975,7 @@ textarea:focus-visible {
 .chip-more {
   padding: 0.05rem 0.4rem;
   border-radius: 1rem;
-  background: #eef0f6;
+  background: light-dark(#eef0f6, #1e2539);
   color: var(--muted);
   font-size: 0.75rem;
 }
@@ -4979,7 +4991,7 @@ textarea:focus-visible {
 .copies-badge {
   padding: 0 0.4rem;
   border-radius: 1rem;
-  background: #eef0f6;
+  background: light-dark(#eef0f6, #1e2539);
   color: var(--navy);
   font-weight: 600;
   font-size: 0.75rem;
@@ -5101,7 +5113,7 @@ textarea:focus-visible {
 .peek-image {
   aspect-ratio: 1;
   border-radius: 10px;
-  background: #f0f2f7;
+  background: light-dark(#f0f2f7, #1e2538);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5119,7 +5131,7 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #fff;
+  background: var(--surface);
 }
 
 .peek-title {
@@ -5144,7 +5156,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 0.75rem;
   padding: 0.45rem 0;
-  border-bottom: 1px solid #f0f1f6;
+  border-bottom: 1px solid light-dark(#f0f1f6, #2a2e41);
 }
 
 .peek-fact dt {
@@ -5222,7 +5234,7 @@ textarea:focus-visible {
 
 .tl-buy .tl-dot {
   border-color: var(--navy);
-  background: var(--navy);
+  background: var(--navy-fill);
 }
 
 .tl-warranty .tl-dot {
@@ -5332,7 +5344,7 @@ textarea:focus-visible {
 
 .card-field.on {
   border-color: var(--navy);
-  background: #eef0f6;
+  background: light-dark(#eef0f6, #1e2539);
   color: var(--navy);
   font-weight: 600;
 }
@@ -5515,7 +5527,7 @@ textarea:focus-visible {
 
 .from-tracking-list button:hover,
 .from-tracking-list button:focus-visible {
-  background: var(--hover, #eef1f8);
+  background: var(--hover, light-dark(#eef1f8, #1d2539));
 }
 
 .from-tracking-name {
@@ -5615,7 +5627,7 @@ textarea:focus-visible {
 
 .upcoming-row.overdue .upcoming-date,
 .upcoming-row.overdue .upcoming-what .muted {
-  color: #9b1257;
+  color: light-dark(#9b1257, #ea86b8);
 }
 
 /* Categories in Upcoming are plain squared tags, like the pocket tags in Tracking. */
@@ -5624,13 +5636,13 @@ textarea:focus-visible {
   border-radius: 3px;
   padding: 0.05rem 0.35rem;
   font-size: 0.75rem;
-  background: #e9ebf3;
+  background: light-dark(#e9ebf3, #2e3349);
   color: var(--text);
 }
 
 .upcoming-row.overdue .upcoming-cat .category-chip {
-  background: color-mix(in srgb, var(--expenses) 18%, #fff);
-  color: #9b1257;
+  background: color-mix(in srgb, var(--expenses) 18%, var(--surface));
+  color: light-dark(#9b1257, #ea86b8);
 }
 
 .sort-button {
@@ -5656,11 +5668,11 @@ textarea:focus-visible {
 
 /* A pocket top-up: your own money moving on payday, in the pocket's colour so it doesn't read as a bill. */
 .upcoming-row.kind-topUp td {
-  background: color-mix(in srgb, var(--pocket) 9%, #fff);
+  background: color-mix(in srgb, var(--pocket) 9%, var(--surface));
 }
 
 .upcoming-row.kind-topUp:hover td {
-  background: color-mix(in srgb, var(--pocket) 15%, #fff);
+  background: color-mix(in srgb, var(--pocket) 15%, var(--surface));
 }
 
 .upcoming-row.kind-topUp .upcoming-date {
@@ -5682,7 +5694,7 @@ textarea:focus-visible {
   font-size: 0.75rem;
   white-space: nowrap;
   background: var(--expenses-soft);
-  color: #9b1257;
+  color: light-dark(#9b1257, #ea86b8);
 }
 
 .upcoming-badge.warrantySoon {
@@ -5763,7 +5775,7 @@ textarea:focus-visible {
   border-left-color: #d98a00;
 }
 .safety-net.thin strong {
-  color: #b06f00;
+  color: light-dark(#b06f00, #eac586);
 }
 .safety-net.thin .bar > span {
   background: #d98a00;
@@ -5780,7 +5792,7 @@ textarea:focus-visible {
 
 .badge.safety-badge {
   flex: none;
-  background: #eceef5;
+  background: light-dark(#eceef5, #1f253a);
   color: var(--navy);
   font-weight: 500;
 }
@@ -5801,13 +5813,13 @@ td .wish-dialog {
 
 /* A tool that opens a panel shows it is in use, like a pressed toggle. */
 .toolbox .tool.on {
-  background: var(--navy);
+  background: var(--navy-fill);
   border-color: var(--navy);
   color: #fff;
 }
 
 .upcoming-badge.dueSoon {
-  background: color-mix(in srgb, var(--navy) 12%, #fff);
+  background: color-mix(in srgb, var(--navy) 12%, var(--surface));
   color: var(--navy);
 }
 
@@ -5884,7 +5896,7 @@ td .wish-dialog {
   font-size: 0.72rem;
   text-align: left;
   background: var(--expenses-soft);
-  color: var(--text, #1d2233);
+  color: var(--text, light-dark(#1d2233, #d0d4e1));
 }
 
 .upcoming-anyday .upcoming-chip {
@@ -5893,7 +5905,7 @@ td .wish-dialog {
 }
 
 .upcoming-chip.kind-topUp {
-  background: color-mix(in srgb, var(--pocket) 18%, #fff);
+  background: color-mix(in srgb, var(--pocket) 18%, var(--surface));
   box-shadow: inset 3px 0 0 var(--pocket);
 }
 
@@ -5935,9 +5947,9 @@ input[type='checkbox']:not([role='switch']) {
   width: 1rem;
   height: 1rem;
   margin: 0;
-  border: 1.5px solid #8a8fa3;
+  border: 1.5px solid light-dark(#8a8fa3, #969dbc);
   border-radius: 3px;
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
   vertical-align: middle;
 }
@@ -5948,12 +5960,12 @@ input[type='checkbox']:not([role='switch']):hover {
 
 input[type='checkbox']:not([role='switch']):checked {
   border-color: var(--navy);
-  background: var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+  background: var(--navy-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
 }
 
 input[type='checkbox']:not([role='switch']):indeterminate {
   border-color: var(--navy);
-  background: var(--navy) linear-gradient(#fff, #fff) center / 55% 2px no-repeat;
+  background: var(--navy-fill) linear-gradient(var(--surface), var(--surface)) center / 55% 2px no-repeat;
 }
 
 input[type='checkbox']:not([role='switch']):disabled {
@@ -6084,7 +6096,7 @@ input[type='checkbox']:not([role='switch']):focus-visible {
   gap: 0.1rem;
   padding: 0.4rem 0.6rem;
   border-radius: 6px;
-  background: var(--navy);
+  background: var(--navy-fill);
   color: #fff;
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
@@ -6229,7 +6241,7 @@ input[type='checkbox']:not([role='switch']):focus-visible {
   padding: 0.05rem 0.35rem;
   border-radius: 3px;
   font-size: 0.7rem;
-  background: #e9ebf3;
+  background: light-dark(#e9ebf3, #2e3349);
   color: var(--text);
 }
 
@@ -6304,7 +6316,7 @@ button.loan-card.loan-add:hover {
   margin-top: 0.5rem;
   padding: 0.5rem 0.6rem;
   border-radius: 6px;
-  background: var(--income-soft, #e7f6ee);
+  background: var(--income-soft, light-dark(#e7f6ee, #1f3c2d));
   grid-template-rows: auto auto;
 }
 
@@ -6445,7 +6457,7 @@ button.loan-card.loan-add:hover {
   bottom: 0;
   width: 2px;
   margin-left: -1px;
-  background: var(--navy);
+  background: var(--navy-fill);
 }
 
 .period-passed {
@@ -6478,7 +6490,7 @@ button.loan-card.loan-add:hover {
 .pocket-bar > span,
 .pocket-tip i {
   --c: var(--base);
-  --soft: color-mix(in srgb, var(--c) 35%, #fff);
+  --soft: color-mix(in srgb, var(--c) 35%, var(--surface));
   height: 100%;
 }
 
@@ -6515,7 +6527,7 @@ button.loan-card.loan-add:hover {
 
 .pocket-bar .carried,
 .pocket-tip .carried {
-  background: color-mix(in srgb, var(--c) 22%, #fff);
+  background: color-mix(in srgb, var(--c) 22%, var(--surface));
 }
 
 /* Left to spend: the bar's own grey shows through. */
@@ -6535,7 +6547,7 @@ button.loan-card.loan-add:hover {
 
 
 .pocket-bar > span + span {
-  box-shadow: inset 1px 0 0 #fff;
+  box-shadow: inset 1px 0 0 var(--surface);
 }
 
 /* Until the row is hovered, what was spent is one plain piece; hovering splits it by category. */
@@ -6618,7 +6630,7 @@ button.loan-card.loan-add:hover {
 }
 
 .menu button.picked {
-  background: #e8ebf3;
+  background: light-dark(#e8ebf3, #20283d);
   color: var(--navy);
   font-weight: 600;
 }
@@ -6709,7 +6721,7 @@ button.loan-card.loan-add:hover {
   width: 1.6rem;
   height: 1.6rem;
   padding: 0;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   border-radius: 50%;
   box-shadow: 0 0 0 1px var(--border);
   cursor: pointer;
@@ -6743,7 +6755,7 @@ button.loan-card.loan-add:hover {
   position: absolute;
   width: 0.8rem;
   height: 0.8rem;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   border-radius: 50%;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
   transform: translate(-50%, -50%);
@@ -6763,7 +6775,7 @@ button.loan-card.loan-add:hover {
 .colour-hue::-webkit-slider-thumb {
   width: 0.9rem;
   height: 0.9rem;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   border-radius: 50%;
   background: transparent;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
@@ -6773,7 +6785,7 @@ button.loan-card.loan-add:hover {
 .colour-hue::-moz-range-thumb {
   width: 0.9rem;
   height: 0.9rem;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   border-radius: 50%;
   background: transparent;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
@@ -6873,7 +6885,7 @@ button.loan-card.loan-add:hover {
 }
 
 .date-field:hover {
-  border-color: #c5cad9;
+  border-color: light-dark(#c5cad9, #4d5578);
 }
 
 .date-field.empty > span {
@@ -6952,7 +6964,7 @@ button.loan-card.loan-add:hover {
 }
 
 .date-grid button:hover:not(:disabled) {
-  background: #f1f3f8;
+  background: light-dark(#f1f3f8, #1d2437);
 }
 
 .date-grid button.other {
@@ -6965,7 +6977,7 @@ button.loan-card.loan-add:hover {
 
 /* The chosen day: light grey with bold navy, like a dropdown's chosen option. */
 .date-grid button.picked {
-  background: #e8ebf3;
+  background: light-dark(#e8ebf3, #20283d);
   color: var(--navy);
   font-weight: 700;
 }
@@ -7040,24 +7052,24 @@ button.loan-card.loan-add:hover {
   border-radius: 1rem;
   font-size: 0.75rem;
   white-space: nowrap;
-  background: color-mix(in srgb, var(--navy) 10%, #fff);
+  background: color-mix(in srgb, var(--navy) 10%, var(--surface));
   color: var(--navy);
 }
 
 .when-badge.ready,
 .when-badge.fits {
   background: var(--income-soft);
-  color: #1d7a50;
+  color: light-dark(#1d7a50, #8ce4bc);
 }
 
 .when-badge.later {
-  background: #fdf1dc;
-  color: #8a5a00;
+  background: light-dark(#fdf1dc, #3e3320);
+  color: light-dark(#8a5a00, #eac786);
 }
 
 .when-badge.over {
   background: var(--expenses-soft);
-  color: #9b1257;
+  color: light-dark(#9b1257, #ea86b8);
 }
 
 .upcoming-chip.kind-wish,
@@ -7072,7 +7084,7 @@ button.loan-card.loan-add:hover {
 /* A wish ready to buy: a nudge, not a payment, so its price is muted. */
 .upcoming-badge.readySoon {
   background: var(--income-soft);
-  color: #1d7a50;
+  color: light-dark(#1d7a50, #8ce4bc);
 }
 
 .upcoming-row.kind-wishReady .upcoming-amount,
@@ -7083,8 +7095,8 @@ button.loan-card.loan-add:hover {
 /* A thing to sell that needs posting or a lower price: a nudge in amber. */
 .upcoming-badge.resaleSoon,
 .upcoming-badge.checkSoon {
-  background: #fdf1dc;
-  color: #8a5a00;
+  background: light-dark(#fdf1dc, #3e3320);
+  color: light-dark(#8a5a00, #eac786);
 }
 
 .upcoming-row.kind-resaleNudge,
@@ -7094,7 +7106,7 @@ button.loan-card.loan-add:hover {
 
 .upcoming-chip.kind-resaleNudge,
 .upcoming-chip.kind-checkUp {
-  background: #fdf1dc;
+  background: light-dark(#fdf1dc, #3e3320);
 }
 
 .wish-calendar .upcoming-anyday .upcoming-chip + .upcoming-chip {
@@ -7135,7 +7147,7 @@ button.loan-card.loan-add:hover {
 }
 
 .resale-column {
-  background: #f0f2f7;
+  background: light-dark(#f0f2f7, #1e2538);
   border: 1px solid transparent;
   border-radius: 10px;
   padding: 0.6rem;
@@ -7145,7 +7157,7 @@ button.loan-card.loan-add:hover {
 
 .resale-column.drop-here {
   border-color: var(--navy);
-  background: #e8ebf3;
+  background: light-dark(#e8ebf3, #20283d);
 }
 
 .resale-column-head {
@@ -7259,7 +7271,7 @@ button.loan-card.loan-add:hover {
 }
 
 .track-match:has(input:checked) {
-  background: #e8ebf3;
+  background: light-dark(#e8ebf3, #20283d);
 }
 
 .track-match .track-date {
@@ -7276,13 +7288,13 @@ button.loan-card.loan-add:hover {
 /* Resale calendar: posted grey, reminders amber, pick-ups and sales green */
 .upcoming-chip.resale-chip.kind-posted,
 .upcoming-chip.resale-chip.kind-given {
-  background: #eef0f5;
+  background: light-dark(#eef0f5, #2b3043);
   color: var(--muted);
 }
 
 .upcoming-chip.resale-chip.kind-post,
 .upcoming-chip.resale-chip.kind-lower {
-  background: #fdf1dc;
+  background: light-dark(#fdf1dc, #3e3320);
 }
 
 .upcoming-chip.resale-chip.kind-pickup {
@@ -7311,9 +7323,9 @@ button.loan-card.loan-add:hover {
   gap: 0.45rem;
   margin: 0;
   padding: 0.5rem 0.7rem;
-  border: 1px solid color-mix(in srgb, var(--danger) 35%, #fff);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--surface));
   border-radius: 8px;
-  background: color-mix(in srgb, var(--danger) 8%, #fff);
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
   color: var(--danger);
   font-size: 0.85rem;
 }
@@ -7503,7 +7515,7 @@ textarea.sheet-input {
   html,
   body,
   body.printing-sheet dialog.emergency-dialog {
-    background: #fff;
+    background: var(--surface);
   }
 }
 
@@ -7514,7 +7526,7 @@ textarea.sheet-input {
 
 @media print {
   .emergency-body .block-head th {
-    background: #fff !important;
+    background: var(--surface) !important;
     color: #000 !important;
     border-bottom: 1px solid #000;
   }
@@ -7532,8 +7544,8 @@ textarea.sheet-input {
   margin: 0.6rem 0 0;
   padding: 0.45rem 0.75rem;
   border-radius: 8px;
-  background: #fdf1dc;
-  color: #8a5a00;
+  background: light-dark(#fdf1dc, #3e3320);
+  color: light-dark(#8a5a00, #eac786);
   font-size: 0.9rem;
 }
 
@@ -7633,7 +7645,7 @@ button {
     max-height: none;
     padding: 0.75rem 0.5rem;
     border: none;
-    background: var(--navy);
+    background: var(--navy-fill);
     animation: menu-in 0.2s ease-out;
   }
   .phone-menu::backdrop {
@@ -7650,7 +7662,7 @@ button {
     justify-content: space-between;
     padding: 0.7rem 0.9rem;
     border-radius: 8px;
-    color: #c9cfe8;
+    color: light-dark(#c9cfe8, #282f4e);
     text-decoration: none;
     font-size: 1.05rem;
   }
@@ -7755,7 +7767,7 @@ button {
     background: var(--expenses-soft);
   }
   .upcoming-row.kind-topUp {
-    background: color-mix(in srgb, var(--pocket) 9%, #fff);
+    background: color-mix(in srgb, var(--pocket) 9%, var(--surface));
     box-shadow: inset 4px 0 0 var(--pocket);
   }
   .upcoming-row.kind-topUp .upcoming-date {
@@ -8058,7 +8070,7 @@ button {
     padding: 0.15rem 0.25rem;
   }
   .shop-table tr.unused {
-    background: #f6f7fa;
+    background: light-dark(#f6f7fa, #252939);
   }
   .shop-table .shop-name {
     grid-area: name;
@@ -8261,4 +8273,123 @@ button {
   .resale-table .resale-status {
     grid-area: status;
   }
+}
+
+/* ── Calm look (Irene, 2026-12-28) ───────────────────────────────────────
+   A light grey page with white cards and soft shadows; block colours as a thin stripe and
+   coloured titles instead of full bars. The night look is the same with dark colours. */
+
+/* Top bar: white (dark at night), tabs in place: budget left, Upcoming middle, plug-ins right. */
+.topbar {
+  background: var(--surface);
+  color: var(--navy);
+  border-bottom: 1px solid var(--border);
+}
+.topbar nav a,
+.topbar .settings-button {
+  color: var(--muted);
+}
+.topbar nav a:hover,
+.topbar .settings-button:hover {
+  color: var(--navy);
+  background: var(--soft);
+}
+.topbar nav a.active {
+  color: var(--navy);
+  background: var(--soft);
+  font-weight: 600;
+}
+.topbar .plugin-nav {
+  border-right-color: var(--border);
+}
+@media (max-width: 640px) {
+  .menu-dot {
+    border-color: var(--surface);
+  }
+  .phone-menu[open] {
+    background: var(--surface);
+    box-shadow: -8px 0 30px rgba(10, 14, 30, 0.25);
+  }
+  .phone-menu nav a {
+    color: var(--muted);
+  }
+  .phone-menu nav a.active {
+    color: var(--navy);
+    background: var(--soft);
+  }
+  .phone-menu hr {
+    border-top-color: var(--border);
+  }
+}
+
+/* Cards: no hard border, a soft shadow and rounder corners. */
+.block,
+.grid-scroll,
+.views,
+.quick-add,
+.import-review,
+.expected,
+.progress,
+.tool-panel,
+.donut,
+.dash-panel,
+.mode-switch,
+.popover,
+.week-stepper,
+.plugin,
+.wish-card,
+.kpi,
+.toolbox {
+  border-color: transparent;
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
+}
+.kpi {
+  border-left: 4px solid var(--block-color, var(--navy));
+}
+.toolbox {
+  border-radius: 10px;
+}
+.views .progress {
+  box-shadow: none;
+}
+
+/* Block headers: the block's colour in the title and a stripe on the left, numbers stay calm. */
+.block-bar,
+.planner .block-head th,
+.progress-table .block-row th {
+  background: var(--surface) !important;
+  color: var(--block-bar-color, var(--text));
+  border-bottom: 1px solid var(--border);
+}
+.block-bar h2,
+.planner .block-head th:first-child,
+.progress-table .block-row th:first-child {
+  font-weight: 700;
+}
+.block-bar,
+.planner .block-head th:first-child,
+.progress-table .block-row th:first-child {
+  box-shadow: inset 4px 0 0 var(--block-bar-color, var(--navy));
+}
+.planner .block-head th:not(:first-child),
+.progress-table .block-row th:not(:first-child),
+.block-bar .col-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.block-bar .icon-button {
+  background: var(--soft);
+}
+.block-bar .icon-button[aria-pressed='true'] {
+  background: var(--block-bar-color, var(--navy-fill));
+  color: #fff;
+}
+
+/* Inputs and buttons blend into the dark page at night. */
+input,
+select,
+textarea {
+  background-color: var(--surface);
+  border-color: var(--border);
 }
