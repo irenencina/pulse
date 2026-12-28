@@ -2,12 +2,11 @@
   /* Light and night: every colour is light-dark(day, night), picked by Settings → General → Look. */
   --navy: light-dark(#1b2550, #a9b6f5);
   --navy-fill: light-dark(#1b2550, #34408a);
-  --bg: light-dark(#f6f7fb, #0e1222);
+  --bg: light-dark(#f5f6fa, #0e1222);
   --surface: light-dark(#ffffff, #161b30);
-  --soft: light-dark(#eef1fa, #222945);
-  --text: light-dark(#1c1f2b, #e6e9f5);
+    --text: light-dark(#1c1f2b, #e6e9f5);
   --muted: light-dark(#6b7083, #9aa1bd);
-  --border: light-dark(#e3e6ee, #2a3150);
+  --border: light-dark(#dfe2ec, #2a3150);
   --income: light-dark(#2aa775, #3cc489);
   --income-soft: light-dark(#e3f5ec, #133326);
   --expenses: light-dark(#e5197d, #f0509a);
@@ -15,7 +14,6 @@
   --savings: light-dark(#2f6fd6, #5a8ff0);
   --savings-soft: light-dark(#e2ecfb, #142846);
   --danger: light-dark(#c0352b, #f07068);
-  --card-shadow: 0 1px 2px light-dark(rgba(20, 25, 50, 0.06), rgba(0, 0, 0, 0.3)), 0 4px 14px light-dark(rgba(20, 25, 50, 0.05), rgba(0, 0, 0, 0.25));
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -8276,121 +8274,15 @@ button {
   }
 }
 
-/* ── Calm look (Irene, 2026-12-28) ───────────────────────────────────────
-   A light grey page with white cards and soft shadows; block colours as a thin stripe and
-   coloured titles instead of full bars. The night look is the same with dark colours. */
-
-/* Top bar: white (dark at night), tabs in place: budget left, Upcoming middle, plug-ins right. */
-.topbar {
-  background: var(--surface);
-  color: var(--navy);
-  border-bottom: 1px solid var(--border);
-}
-.topbar nav a,
-.topbar .settings-button {
-  color: var(--muted);
-}
-.topbar nav a:hover,
-.topbar .settings-button:hover {
-  color: var(--navy);
-  background: var(--soft);
-}
-.topbar nav a.active {
-  color: var(--navy);
-  background: var(--soft);
-  font-weight: 600;
-}
-.topbar .plugin-nav {
-  border-right-color: var(--border);
-}
-@media (max-width: 640px) {
-  .menu-dot {
-    border-color: var(--surface);
-  }
-  .phone-menu[open] {
-    background: var(--surface);
-    box-shadow: -8px 0 30px rgba(10, 14, 30, 0.25);
-  }
-  .phone-menu nav a {
-    color: var(--muted);
-  }
-  .phone-menu nav a.active {
-    color: var(--navy);
-    background: var(--soft);
-  }
-  .phone-menu hr {
-    border-top-color: var(--border);
-  }
-}
-
-/* Cards: no hard border, a soft shadow and rounder corners. */
-.block,
-.grid-scroll,
-.views,
-.quick-add,
-.import-review,
-.expected,
-.progress,
-.tool-panel,
-.donut,
-.dash-panel,
-.mode-switch,
-.popover,
-.week-stepper,
-.plugin,
-.wish-card,
-.kpi,
-.toolbox {
-  border-color: transparent;
-  border-radius: 14px;
-  box-shadow: var(--card-shadow);
-}
-.kpi {
-  border-left: 4px solid var(--block-color, var(--navy));
-}
-.toolbox {
-  border-radius: 10px;
-}
-.views .progress {
-  box-shadow: none;
-}
-
-/* Block headers: the block's colour in the title and a stripe on the left, numbers stay calm. */
-.block-bar,
-.planner .block-head th,
-.progress-table .block-row th {
-  background: var(--surface) !important;
-  color: var(--block-bar-color, var(--text));
-  border-bottom: 1px solid var(--border);
-}
-.block-bar h2,
-.planner .block-head th:first-child,
-.progress-table .block-row th:first-child {
-  font-weight: 700;
-}
-.block-bar,
-.planner .block-head th:first-child,
-.progress-table .block-row th:first-child {
-  box-shadow: inset 4px 0 0 var(--block-bar-color, var(--navy));
-}
-.planner .block-head th:not(:first-child),
-.progress-table .block-row th:not(:first-child),
-.block-bar .col-label {
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-.block-bar .icon-button {
-  background: var(--soft);
-}
-.block-bar .icon-button[aria-pressed='true'] {
-  background: var(--block-bar-color, var(--navy-fill));
-  color: #fff;
-}
-
-/* Inputs and buttons blend into the dark page at night. */
+/* Night: the top bar and phone menu keep their navy; form boxes follow the look. */
 input,
 select,
 textarea {
   background-color: var(--surface);
-  border-color: var(--border);
+}
+
+/* Settings → Savings: starting amounts line up on the right. */
+.field-control .amount-input {
+  width: 8rem;
+  text-align: right;
 }

@@ -81,7 +81,7 @@ const CATEGORIES: Record<Block, CategorySeed[]> = {
     { key: 'oldPhone', name: 'Old phone plan', extra: { archived: true } },
   ],
   savings: [
-    { key: 'emergency', name: 'Emergency Fund', monthly: 200, extra: { safetyNet: true } },
+    { key: 'emergency', name: 'Emergency Fund', monthly: 200, extra: { safetyNet: true, startCents: 150000 } },
     { key: 'etf', name: 'ETF Investing', percent: 15 },
     { key: 'pension', name: 'Pension Investing', monthly: 50 },
     { key: 'travelFund', name: 'Travel Fund', monthly: 100 },
@@ -465,6 +465,8 @@ export function demoBackup(today: string): Backup {
     ],
     // A backup every week: with none saved yet, Upcoming reminds you.
     backupEvery: 'week' as const,
+    // Already saved before budgeting started: the Emergency Fund above, and some in the Main Pot.
+    mainPotStartCents: 50000,
     // The emergency sheet, checked almost six months ago; what changed since is added in loadDemo.
     emergency: {
       contacts: [

@@ -107,7 +107,7 @@ const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 export function computePlan(
   categories: Category[],
   cells: BudgetCell[],
-  settings: Pick<Settings, 'startingYear' | 'startingMonth' | 'saveNonAllocated' | 'allowDissaving'>,
+  settings: Pick<Settings, 'startingYear' | 'startingMonth' | 'saveNonAllocated' | 'allowDissaving'> & { mainPotStartCents?: number },
   year: number,
 ): PlanYear {
   const months = yearMonths(year)
@@ -151,12 +151,16 @@ export function computePlan(
   }
 
   // Balances carry over from the starting year, so earlier years are walked too.
+  // What was already saved when budgeting started counts from its first month.
+  const startPot = settings.mainPotStartCents ?? 0
+  const startSaved = startPot + sum(live.filter((c) => c.block === 'savings').map((c) => c.startCents ?? 0))
   let potBalance = 0
   let savedTotal = 0
   for (let y = settings.startingYear; y < year; y++) {
     for (const m of yearMonths(y)) {
       const t = monthTotals(m)
       const pot = potMovement(t.income - t.expenses - t.savings, t.complete, settings)
+      if (m === start) (potBalance += startPot), (savedTotal += startSaved)
       potBalance += pot
       savedTotal += t.savings + pot
     }
@@ -175,6 +179,7 @@ export function computePlan(
     const counts = isActive(month)
     const mainPot = counts ? potMovement(remainder, t.complete, settings) : 0
     if (counts) {
+      if (month === start) (potBalance += startPot), (savedTotal += startSaved)
       potBalance += mainPot
       savedTotal += t.savings + mainPot
     }

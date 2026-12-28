@@ -137,6 +137,12 @@ export async function setCategoryCarryOver(
 }
 
 /** Counts a top-level category as essential spending, or as part of the safety net, for the Dashboard's Safety net. */
+/** What a savings category already held when budgeting started. */
+export async function setCategoryStart(id: string, cents: number, db: PulseDB = defaultDb): Promise<void> {
+  if (!Number.isInteger(cents) || cents < 0) throw new Error('Type an amount of 0 or more.')
+  await db.categories.update(id, { startCents: cents || undefined })
+}
+
 export async function setCategoryFlag(id: string, flag: 'essential' | 'safetyNet', on: boolean, db: PulseDB = defaultDb): Promise<void> {
   await db.categories.update(id, { [flag]: on })
 }

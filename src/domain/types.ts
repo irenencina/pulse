@@ -41,6 +41,8 @@ export interface Category {
   essential?: boolean
   /** Top-level savings: part of your safety net (an emergency fund). Undefined means Pulse guesses from the name. */
   safetyNet?: boolean
+  /** Savings only: what it already held when budgeting started (cents). */
+  startCents?: number
 }
 
 export interface YearlyCost {
@@ -93,6 +95,8 @@ export interface Settings {
   savingsRateMode: SavingsRateMode
   /** Default for expense categories that don't set their own carry-over. */
   carryOverDefault: CarryOverMode
+  /** What the Main Pot already held when budgeting started (cents). */
+  mainPotStartCents?: number
   /** Light, night, or whatever the computer uses. */
   look?: 'light' | 'dark' | 'system'
   /** Settings → Categories: a category with amounts in the planner may be deleted, amounts and all. */
