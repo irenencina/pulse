@@ -83,7 +83,16 @@ export default function PlannerPage() {
   // An Other row edits the parent's own cells, which are never "once a year".
   const editRows = editable.map((n) => (n.other ? { ...n.category, yearly: undefined } : n.category))
   const parentIds = categories.filter((c) => !c.archived && categories.some((k) => k.parentId === c.id && !k.archived)).map((c) => c.id)
-  const anyCollapsed = parentIds.some((id) => fold.collapsed.has(id))
+  // Once every category is collapsed, the button opens them all again; otherwise it collapses them all.
+  // Once every category is collapsed, the button opens them all again; otherwise it collapses them all.
+  // Counts only the categories you can see: one inside a collapsed category doesn't need closing too.
+  const byId = new Map(categories.map((c) => [c.id, c]))
+  const hidden = (id: string): boolean => {
+    for (let p = byId.get(id)?.parentId, n = 0; p && n < 50; p = byId.get(p)?.parentId, n++) if (fold.collapsed.has(p)) return true
+    return false
+  }
+  const shownParents = parentIds.filter((id) => !hidden(id))
+  const allCollapsed = shownParents.length > 0 && shownParents.every((id) => fold.collapsed.has(id))
   const rowIndex = new Map(editable.map((n, i) => [rowKey(n.category.id, n.other), i]))
   const size = { rows: editRows.length, cols: plan.months.length }
   const rect = anchor && focus ? rectOf(anchor, focus) : null
@@ -250,16 +259,16 @@ export default function PlannerPage() {
             <button
               type="button"
               className="tool"
-              disabled={parentIds.length === 0}
               title={
-                anyCollapsed
+                allCollapsed
                   ? 'Expand all: show every subcategory again.'
                   : 'Collapse all: hide the subcategories and keep only their totals. Use the arrow next to a category to open just that one.'
               }
-              aria-label={anyCollapsed ? 'Expand all' : 'Collapse all'}
-              onClick={() => fold.setAll(anyCollapsed ? [] : parentIds)}
+              aria-label={allCollapsed ? 'Expand all' : 'Collapse all'}
+              disabled={parentIds.length === 0}
+              onClick={() => fold.setAll(allCollapsed ? [] : parentIds)}
             >
-              {anyCollapsed ? <ExpandAllIcon /> : <CollapseAllIcon />}
+              {allCollapsed ? <ExpandAllIcon /> : <CollapseAllIcon />}
             </button>
           </div>
           <div className="scope-pickers">
@@ -349,7 +358,12 @@ export default function PlannerPage() {
               <td />
             </tr>
           </thead>
-          {BLOCKS.map((block) => (
+          {BLOCKS.flatMap((block) => [
+            <tbody key={`${block}-gap`} className="block-gap" aria-hidden="true">
+              <tr>
+                <td colSpan={15} />
+              </tr>
+            </tbody>,
             <BlockRows
               key={block}
               block={block}
@@ -363,8 +377,8 @@ export default function PlannerPage() {
               handleAt={fill ? null : (rect ? { row: rect.bottom, col: rect.right } : anchor)}
               fillPreview={fill?.target ?? null}
               fold={fold}
-            />
-          ))}
+            />,
+          ])}
         </table>
       </div>
     </section>
@@ -409,7 +423,9 @@ function BlockRows({
   return (
     <tbody className={`block-${block}`}>
       <tr className="block-head">
-        <th scope="col">{BLOCK_LABELS[block]}</th>
+        <th scope="col">
+          {BLOCK_LABELS[block]}
+        </th>
         {plan.months.map((m, i) => (
           <th key={m} scope="col" className={plan.totals[i]!.active ? undefined : 'inactive'}>
             {monthName(m)}
@@ -493,7 +509,7 @@ function BlockRows({
       {block === 'savings' && (
         <tr className="main-pot">
           <th scope="row" className="row-label">
-            Main Pot{' '}
+            To Main Pot{' '}
             <Info>
               Calculated automatically: whatever is left of your income after expenses and savings, once every
               category of the month is filled in (0 counts, blank doesn't; until then it shows …). When a month
@@ -695,7 +711,7 @@ function CellInput({
         ? `${cell.formula} = ${fmt(cell.cents)}`
         : auto
           ? due
-            ? 'Paid once a year, in this month. Change the amount or month in Settings → Categories, or type here to change only this month.'
+            ? 'Paid once a year, in this month. The amount you type here comes back every year; change the month in Settings → Categories.'
             : 'Paid once a year in another month, so nothing this month. Type here to plan something anyway.'
           : due
             ? 'Paid once a year, in this month. You typed this month yourself.'

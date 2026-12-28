@@ -18,6 +18,7 @@ import { EMERGENCY_PATH } from './domain/emergency'
 import { useDueSoon } from './pages/useDueSoon'
 import { getSettings } from './db/actions'
 import { useAutoBackup } from './db/autoBackup'
+import { applyLook } from './theme'
 import { BACKUP_PATH } from './domain/backupPlan'
 import { orderedPlugins, type PluginKey, type Settings } from './domain/types'
 
@@ -38,6 +39,9 @@ export default function App() {
   const settings = useLiveQuery(() => getSettings(), [])
   usePopupScrollLock()
   useAutoBackup()
+  useEffect(() => {
+    if (settings) applyLook(settings.look)
+  }, [settings])
   const dueSoon = useDueSoon()
   // Plug-in tabs show only when switched on in Settings → Plug-ins.
   const on = (plugin?: keyof Settings) => !plugin || settings?.[plugin] === true

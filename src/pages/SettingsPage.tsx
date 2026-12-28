@@ -4,8 +4,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import AmountInput from '../components/AmountInput'
 import NumberStepper from '../components/NumberStepper'
 import Info from '../components/Info'
-import { getSettings, togglePocketCategory, updateSettings } from '../db/actions'
+import { getSettings, setCategoryStart, togglePocketCategory, updateSettings } from '../db/actions'
 import { db } from '../db/db'
+import { buildTree, flattenTree } from '../domain/categories'
+import { useErrorMessage } from '../components/useErrorMessage'
 import { setLabWeekStart, updateLabLayout } from '../db/lab'
 import { LAB_COLUMN_LABELS, LAB_TITLE, weekStartOf, type LabColumns } from '../domain/lab'
 import CategoriesPage from './CategoriesPage'
@@ -122,10 +124,13 @@ function SettingsTabPanel({ tab }: { tab: SettingsTab }) {
       return <CategoriesPage />
     case 'savings':
       return (
-        <Section title="Savings" about="What happens to money that isn't planned or spent, and how the Dashboard counts your savings rate.">
-          <SettingsFields tab="saving" />
-          <SettingsFields tab="dashboard" />
-        </Section>
+        <>
+          <Section title="Savings" about="What happens to money that isn't planned or spent, and how the Dashboard counts your savings rate.">
+            <SettingsFields tab="saving" />
+            <SettingsFields tab="dashboard" />
+          </Section>
+          <StartingAmounts />
+        </>
       )
     case 'tags':
       return <TagSettings />
@@ -178,6 +183,13 @@ export function SettingsFields({ tab }: { tab: FieldGroup }) {
     <>
       {tab === 'general' && (
         <>
+          <Field label="Look" help="Light, or Night for a dark Pulse that is easier on the eyes in the evening. Same as computer follows your computer's dark mode.">
+            <select aria-label="Look" value={settings.look ?? 'light'} onChange={(e) => set({ look: e.target.value as Settings['look'] })}>
+              <option value="light">Light</option>
+              <option value="dark">Night</option>
+              <option value="system">Same as computer</option>
+            </select>
+          </Field>
           <Field
             label="Budget starts in"
             help="The month and year you start budgeting. Months before it are greyed out in the planner and count as zero, and the Main Pot and savings totals start counting from here."
@@ -380,5 +392,38 @@ function Toggle({ label, checked, onChange, disabled }: { label: string; checked
       <input type="checkbox" role="switch" aria-label={label} checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span aria-hidden="true" />
     </label>
+  )
+}
+
+/** What each savings category and the Main Pot already held when budgeting started. */
+function StartingAmounts() {
+  const categories = useLiveQuery(() => db.categories.toArray(), [])
+  const settings = useLiveQuery(() => getSettings(), [])
+  const { error, run } = useErrorMessage()
+  if (!categories || !settings) return null
+  const savings = flattenTree(buildTree(categories, 'savings'))
+  return (
+    <Section
+      title="Starting amounts"
+      about="Money that was already saved before you started budgeting with Pulse, for example an emergency fund you already have. It counts from the month budgeting starts: in the Planner's Main Pot balance and Saved so far, and in the Safety net on the Dashboard."
+    >
+      {savings.map(({ category, depth }) => (
+        <div className="field" key={category.id}>
+          <span className="field-label" style={{ paddingLeft: `${depth * 1.25}rem` }}>
+            {category.name}
+          </span>
+          <span className="field-control">
+            <AmountInput label={`Starting amount of ${category.name}`} cents={category.startCents ?? 0} onSave={(cents) => void run(() => setCategoryStart(category.id, cents))} />
+          </span>
+        </div>
+      ))}
+      <div className="field">
+        <span className="field-label">Main Pot</span>
+        <span className="field-control">
+          <AmountInput label="Starting amount of the Main Pot" cents={settings.mainPotStartCents ?? 0} onSave={(cents) => void updateSettings({ mainPotStartCents: cents || undefined })} />
+        </span>
+      </div>
+      {error && <p className="error">{error}</p>}
+    </Section>
   )
 }

@@ -188,3 +188,13 @@ describe('once-a-year categories', () => {
     expect(plan.amounts.get('club')![2]).toBe(0)
   })
 })
+
+describe('starting amounts', () => {
+  it('count savings and the Main Pot already held from the month budgeting starts', () => {
+    const cats: Category[] = [{ id: 'fund', block: 'savings', parentId: null, name: 'Emergency Fund', order: 0, archived: false, startCents: 150000 }]
+    const plan = computePlan(cats, [], { ...settings, startingMonth: 3, mainPotStartCents: 50000 }, 2026)
+    expect(plan.totals[1]).toMatchObject({ potBalance: 0, savedTotal: 0 })
+    expect(plan.totals[2]).toMatchObject({ potBalance: 50000, savedTotal: 200000 })
+    expect(computePlan(cats, [], { ...settings, startingMonth: 3, mainPotStartCents: 50000 }, 2027).totals[0]).toMatchObject({ potBalance: 50000, savedTotal: 200000 })
+  })
+})

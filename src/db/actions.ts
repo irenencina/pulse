@@ -137,6 +137,12 @@ export async function setCategoryCarryOver(
 }
 
 /** Counts a top-level category as essential spending, or as part of the safety net, for the Dashboard's Safety net. */
+/** What a savings category already held when budgeting started. */
+export async function setCategoryStart(id: string, cents: number, db: PulseDB = defaultDb): Promise<void> {
+  if (!Number.isInteger(cents) || cents < 0) throw new Error('Type an amount of 0 or more.')
+  await db.categories.update(id, { startCents: cents || undefined })
+}
+
 export async function setCategoryFlag(id: string, flag: 'essential' | 'safetyNet', on: boolean, db: PulseDB = defaultDb): Promise<void> {
   await db.categories.update(id, { [flag]: on })
 }
@@ -175,21 +181,29 @@ export async function setCategoryYearly(
   })
 }
 
+/** True when a planner cell holds an amount: a share of income, or anything other than 0. */
+const holdsAmount = (cell: BudgetCell) => cell.kind === 'percent' || cell.cents !== 0
+
 /**
- * Deletes a category that has no subcategories. Categories with subcategories have to be
- * emptied first, so nothing disappears by accident. (Once transactions exist, categories
- * that are in use will be archived instead of deleted.)
+ * Deletes a category that has no subcategories. Its planner cells go with it. Months planned at 0,
+ * and the zeros a once-a-year category shows outside its month, don't count as amounts. With
+ * `withAmounts` (Settings → Categories, "Delete with amounts") a category with amounts can go too.
+ * Tracked transactions always keep it: archive it instead.
  */
-export async function deleteCategory(id: string, db: PulseDB = defaultDb): Promise<void> {
+export async function deleteCategory(id: string, db: PulseDB = defaultDb, { withAmounts = false } = {}): Promise<void> {
   await db.transaction('rw', [db.categories, db.budgetCells, db.transactions, db.labEntries], async () => {
+    const category = await db.categories.get(id)
+    if (!category) return
     const children = await db.categories.where('parentId').equals(id).count()
     if (children > 0) throw new Error('Move or delete its subcategories first.')
-    if ((await db.budgetCells.where('categoryId').equals(id).count()) > 0) {
-      throw new Error('This category has budget amounts. Archive it instead, or clear its amounts first.')
+    const cells = await db.budgetCells.where('categoryId').equals(id).toArray()
+    if (!withAmounts && (cells.some(holdsAmount) || (category.yearly?.cents ?? 0) > 0)) {
+      throw new Error('This category has amounts in the planner. Archive it, clear its amounts, or turn on "Delete with amounts".')
     }
     if ((await db.transactions.where('categoryId').equals(id).count()) > 0) {
       throw new Error('This category has tracked transactions. Archive it instead.')
     }
+    await db.budgetCells.bulkDelete(cells.map((c) => c.id))
     // Pretend amounts in the Lab go with it.
     await db.labEntries.where('categoryId').equals(id).delete()
     await db.categories.delete(id)
@@ -287,12 +301,40 @@ export async function setBudgetCell(
   value: CellValue | null,
   db: PulseDB = defaultDb,
 ): Promise<void> {
-  const id = cellId(categoryId, month)
-  if (value === null) {
-    await db.budgetCells.delete(id)
-    return
+  await setBudgetCells([{ categoryId, month, value }], db)
+}
+
+/**
+ * A once-a-year category keeps its amount on the category, so it comes back every year: an
+ * amount typed in its month (or that month cleared) changes that amount instead of the one cell.
+ */
+async function yearlyAmounts(
+  writes: Array<{ categoryId: string; month: MonthKey; value: CellValue | null }>,
+  db: PulseDB,
+): Promise<Array<{ categoryId: string; month: MonthKey; value: CellValue | null }>> {
+  const ids = [...new Set(writes.map((w) => w.categoryId))]
+  const yearly = new Map((await db.categories.bulkGet(ids)).filter((c): c is Category => !!c?.yearly).map((c) => [c.id, c]))
+  const rest: typeof writes = []
+  for (const w of writes) {
+    const category = yearly.get(w.categoryId)
+    const inItsMonth = category && Number(w.month.slice(5)) === category.yearly!.month
+    const plain = w.value === null || (w.value.kind === 'fixed' && !w.value.formula)
+    if (!inItsMonth || !plain) {
+      rest.push(w)
+      continue
+    }
+    const cents = w.value?.kind === 'fixed' ? w.value.cents : 0
+    // Years before this one keep what they had planned.
+    const year = Number(w.month.slice(0, 4))
+    for (let y = (await getSettings(db)).startingYear; y < year && category.yearly!.cents !== cents; y++) {
+      const id = cellId(category.id, monthKey(y, category.yearly!.month))
+      if (!(await db.budgetCells.get(id))) await db.budgetCells.put({ id, categoryId: category.id, month: monthKey(y, category.yearly!.month), kind: 'fixed', cents: category.yearly!.cents } as BudgetCell)
+    }
+    await db.categories.update(category.id, { yearly: { ...category.yearly!, cents } })
+    category.yearly = { ...category.yearly!, cents }
+    await db.budgetCells.delete(cellId(w.categoryId, w.month))
   }
-  await db.budgetCells.put({ id, categoryId, month, ...value } as BudgetCell)
+  return rest
 }
 
 /** Copies a cell's value into the given months (e.g. "the rest of the year"). */
@@ -332,10 +374,11 @@ export async function copyYear(fromYear: number, db: PulseDB = defaultDb): Promi
 
 /** Writes several planner cells at once (fill, paste, clear); null clears a cell. */
 export async function setBudgetCells(
-  writes: Array<{ categoryId: string; month: MonthKey; value: CellValue | null }>,
+  all: Array<{ categoryId: string; month: MonthKey; value: CellValue | null }>,
   db: PulseDB = defaultDb,
 ): Promise<void> {
-  await db.transaction('rw', db.budgetCells, async () => {
+  await db.transaction('rw', db.budgetCells, db.categories, db.settings, async () => {
+    const writes = await yearlyAmounts(all, db)
     const clears = writes.filter((w) => w.value === null).map((w) => cellId(w.categoryId, w.month))
     const puts = writes.flatMap((w) =>
       w.value === null ? [] : [{ id: cellId(w.categoryId, w.month), categoryId: w.categoryId, month: w.month, ...w.value } as BudgetCell],

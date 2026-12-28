@@ -1,6 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type DragEvent, type ReactNode } from 'react'
-import AmountInput from '../components/AmountInput'
 import ConfirmButton from '../components/ConfirmButton'
 import Info from '../components/Info'
 import InlineEdit from '../components/InlineEdit'
@@ -14,6 +13,7 @@ import {
   deleteCategory,
   getSettings,
   moveCategory,
+  updateSettings,
   placeCategory,
   renameCategory,
   setCategoryArchived,
@@ -36,7 +36,7 @@ type Fold = ReturnType<typeof useCollapsed>
 
 const CARRY_LABELS: Record<CarryOverMode, string> = {
   carry: 'Keep in this category',
-  toMainPot: 'Send to Main Pot',
+  toMainPot: 'To Main Pot',
 }
 
 /** Income, Expenses and Savings with their categories, shown as a tab in Settings. */
@@ -64,10 +64,32 @@ export default function CategoriesPage() {
             menu marks spending as Essential and savings as Safety net, for the Safety net on the Dashboard.
           </Info>
         </h2>
-        <label className="check">
-          <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Show
-          archived
-        </label>
+        <span className="categories-tools">
+          <span className="switch-row small">
+            <span>
+              Delete with amounts{' '}
+              <Info>
+                Off: a category with amounts in the planner can't be deleted, so nothing goes by accident; archive it
+                instead. On: deleting it deletes its amounts too. Months planned at 0 never count as amounts. A category
+                with tracked transactions can only be archived.
+              </Info>
+            </span>
+            <label className="switch">
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="Delete with amounts"
+                checked={settings.deleteWithAmounts === true}
+                onChange={(e) => void updateSettings({ deleteWithAmounts: e.target.checked })}
+              />
+              <span aria-hidden="true" />
+            </label>
+          </span>
+          <label className="check">
+            <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Show
+            archived
+          </label>
+        </span>
       </div>
       <div className="blocks">
         {BLOCKS.map((block) => (
@@ -126,8 +148,8 @@ function BlockSection({
           How often{' '}
           <Info>
             <strong>Monthly</strong>: you plan it month by month in the planner. <strong>Yearly</strong>: pick
-            the month it's paid and the amount, and the planner puts it in that month with a calendar icon and 0 in the
-            others, every year. You can still type over any month in the planner.
+            the month it's paid. In the planner that month gets a calendar icon and 0 goes in the others; the amount
+            you type in its month comes back every year.
           </Info>
         </span>
         {block === 'expenses' && (
@@ -136,7 +158,7 @@ function BlockSection({
             <Info>
               What happens to budget you didn't spend by the end of the month. <strong>Keep in this category</strong>:
               it stays there, so you can save up inside the category (for example for gym equipment).{' '}
-              <strong>Send to Main Pot</strong>: it goes to your savings. <strong>Default</strong>: uses the choice
+              <strong>To Main Pot</strong>: it goes to your savings. <strong>Default</strong>: uses the choice
               in Settings, currently "{CARRY_LABELS[settings.carryOverDefault]}".
             </Info>
           </span>
@@ -151,7 +173,7 @@ function BlockSection({
           <li className="locked">
             <div className="row">
               <span className="name" style={{ paddingLeft: '1.6rem' }}>
-                Main Pot{' '}
+                To Main Pot{' '}
                 <Info>
                   Calculated automatically: whatever is left of your income after expenses and savings. It can't be
                   renamed, moved or removed.
@@ -363,11 +385,6 @@ function CategoryRow({
                   </option>
                 ))}
               </select>
-              <AmountInput
-                label={`Yearly amount of ${category.name}`}
-                cents={category.yearly.cents}
-                onSave={(cents) => void run(() => setCategoryYearly(category.id, { ...category.yearly!, cents }, planYear(settings)))}
-              />
             </span>
           )}
         </span>
@@ -473,7 +490,7 @@ function CategoryRow({
                   }
                   title={`Delete ${category.name}`}
                   confirmLabel="Sure? Click again to delete"
-                  onConfirm={() => (close(), void run(() => deleteCategory(category.id)))}
+                  onConfirm={() => (close(), void run(() => deleteCategory(category.id, undefined, { withAmounts: settings.deleteWithAmounts === true })))}
                 />
               </>
             )}

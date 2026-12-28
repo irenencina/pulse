@@ -54,7 +54,7 @@ export function safetyNet(
   const year = Number(today.slice(0, 4))
 
   // What the plan has put into the Main Pot and the safety-net funds by the end of this month.
-  let fundsCents = 0
+  let fundsCents = funds.reduce((total, f) => total + (f.startCents ?? 0), 0)
   let mainPotCents = 0
   for (let y = Math.min(settings.startingYear, year); y <= year; y++) {
     const plan = computePlan(categories, cells, settings, y)
